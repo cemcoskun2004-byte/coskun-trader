@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d17">
+<title>COŞKUN TRADER</title>
+<style>
+:root{--bg:#080d17;--panel:#111b2b;--panel2:#172438;--line:#26364b;--txt:#f3f6fb;--muted:#91a2b9;--green:#43d9a0;--red:#ff7777;--blue:#4d8dff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:720px;margin:auto;padding:16px 14px 34px}.top{display:flex;align-items:center;justify-content:space-between;margin:5px 0 18px}.brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:#15382f;display:grid;place-items:center;color:var(--green);font-size:22px}.brand b{font-size:17px;letter-spacing:.5px}.sub{font-size:10px;color:var(--muted);letter-spacing:1.4px;margin-top:3px}.pill{border:1px solid #24664f;color:var(--green);padding:6px 9px;border-radius:30px;font-size:11px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1px;font-weight:700}.big{font-size:30px;font-weight:750;letter-spacing:-1px;margin:7px 0}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:12px;border-radius:13px}.stat strong{display:block;font-size:18px;margin-top:5px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.tab,button,select,input{font:inherit}.tab{background:#101a29;border:1px solid var(--line);color:#b8c5d6;border-radius:11px;padding:11px 3px;font-size:12px}.tab.active{background:#18392f;border-color:#286b53;color:var(--green);font-weight:700}.section{display:none}.section.active{display:block}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.asset{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.asset:last-child{border:0}.symbol{font-weight:750}.name{font-size:12px;color:var(--muted);margin-top:4px}.price{text-align:right;font-weight:700}.change{font-size:12px;margin-top:4px}.up{color:var(--green)}.down{color:var(--red)}.filters{display:flex;gap:7px;margin:12px 0}.filter{border:1px solid var(--line);background:#101a29;color:var(--muted);border-radius:30px;padding:7px 12px;font-size:12px}.filter.active{color:var(--green);border-color:#286b53}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.field input,.field select{width:100%;background:#0b1421;border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:12px;outline:none}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.btn{border:0;border-radius:11px;padding:13px;font-weight:750;color:#06130f;background:var(--green)}.btn.sell{background:var(--red);color:#210909}.btn.secondary{background:#21334c;color:#e4edf9}.note{background:#172438;border-radius:12px;padding:11px;color:#b9c7d9;font-size:12px;line-height:1.5}.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.trade{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.trade:last-child{border:0}.bar{height:7px;background:#26364b;border-radius:10px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--green);width:0}.footer{text-align:center;color:#61738b;font-size:10px;margin:20px 0 0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">⌁</div><div><b>COŞKUN TRADER</b><div class="sub">PAPER TRADING TERMINAL · V1</div></div></div><span class="pill">SANAL MOD</span></header>
+<div class="card">
+ <div class="eyebrow">TOPLAM SANAL PORTFÖY</div><div class="big" id="equity">₺3.000,00</div>
+ <div class="stats"><div class="stat"><span class="muted">Kullanılabilir nakit</span><strong id="cash">₺3.000</strong></div><div class="stat"><span class="muted">Açık pozisyonlar</span><strong id="holdingsValue">₺0</strong></div></div>
+ <div class="row" style="margin-top:13px"><span class="muted" style="font-size:12px">Gerçek para kullanılmaz</span><span id="pnl" class="up" style="font-size:12px;font-weight:700">Gerçekleşen: ₺0</span></div>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="market">Piyasa</button><button class="tab" data-tab="trade">Al / Sat</button><button class="tab" data-tab="portfolio">Portföy</button><button class="tab" data-tab="history">Geçmiş</button>
+</nav>
+<section id="market" class="section active">
+ <div class="card"><div class="row"><b>İzleme listesi</b><span class="muted" style="font-size:11px">ÖRNEK VERİ</span></div><div class="filters"><button class="filter active" data-market="Tümü">Tümü</button><button class="filter" data-market="BIST">BIST</button><button class="filter" data-market="ABD">ABD</button></div><div id="assets"></div></div>
+ <div class="note">Fiyatlar yalnızca uygulamayı denemek için oluşturulmuş sabit demo değerleridir. Canlı piyasa verisi değildir. Bir hisseye dokunarak sanal işlem ekranına geçebilirsin.</div>
+</section>
+<section id="trade" class="section">
+ <div class="card"><b>Sanal emir oluştur</b><div class="field"><label>Hisse</label><select id="assetSelect"></select></div><div class="row"><span class="muted" style="font-size:12px">Demo fiyat</span><b id="selectedPrice">₺310,00</b></div><div class="field"><label>Adet</label><input id="quantity" type="number" min="1" step="1" value="1"></div><div class="row"><span class="muted">Emir tutarı</span><b id="orderTotal">₺310,00</b></div><div class="actions"><button class="btn" id="buy">SANAL AL</button><button class="btn sell" id="sell">SANAL SAT</button></div><p id="message" class="note" style="margin-bottom:0">İşlem yapmak için hisse ve adet seç.</p></div>
+ <div class="note">Bu sürüm yalnızca simülasyondur. Emirler aracı kuruma iletilmez; komisyon, vergi, kur ve gerçek zamanlı fiyat etkileri modellenmez.</div>
+</section>
+<section id="portfolio" class="section"><div class="card"><b>Varlıkların</b><div id="positions"></div></div><div class="card"><b>Risk kontrolü</b><div class="muted" style="font-size:12px;line-height:1.5;margin-top:8px">Sanal işlem günlüğü tut. Gerçek işlem kararı vermeden önce fiyat kaynağını, işlem maliyetlerini ve riskini ayrıca doğrula.</div></div></section>
+<section id="history" class="section"><div class="card"><b>İşlem geçmişi</b><div id="trades"></div></div><button class="btn secondary" id="reset" style="width:100%">Demo hesabını sıfırla</button></section>
+<div class="footer">COŞKUN TRADER · DEMO SÜRÜMÜ<br>Yatırım tavsiyesi değildir. Veriler ve işlemler simülasyondur.</div>
+</div>
+<script>
+const assets=[
+ {s:"THYAO",n:"Türk Hava Yolları",m:"BIST",p:310,c:1.8},
+ {s:"ASELS",n:"Aselsan",m:"BIST",p:245,c:2.4},
+ {s:"TUPRS",n:"Tüpraş",m:"BIST",p:182,c:-.7},
+ {s:"AAPL",n:"Apple",m:"ABD",p:950,c:1.2},
+ {s:"NVDA",n:"NVIDIA",m:"ABD",p:680,c:3.1}
+];
+let cash=3000,positions={},history=[],realized=0,filter="Tümü",selected="THYAO";
+const money=n=>"₺"+Number(n).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const asset=s=>assets.find(a=>a.s===s);
+function holdings(){return Object.entries(positions).reduce((v,[s,q])=>v+asset(s).p*q,0)}
+function render(){
+ document.getElementById("equity").textContent=money(cash+holdings());
+ document.getElementById("cash").textContent=money(cash);
+ document.getElementById("holdingsValue").textContent=money(holdings());
+ document.getElementById("pnl").textContent="Gerçekleşen: "+money(realized);
+ document.getElementById("pnl").className=realized>=0?"up":"down";
+ document.getElementById("assets").innerHTML=assets.filter(a=>filter==="Tümü"||a.m===filter).map(a=>`<div class="asset" data-symbol="${a.s}"><div><div class="symbol">${a.s}</div><div class="name">${a.n} · ${a.m}</div></div><div class="price">${money(a.p)}<div class="change ${a.c>=0?"up":"down"}">${a.c>0?"+":""}${a.c}%</div></div></div>`).join("");
+ document.querySelectorAll(".asset").forEach(el=>el.onclick=()=>{selected=el.dataset.symbol;document.getElementById("assetSelect").value=selected;updateOrder();show("trade")});
+ document.getElementById("assetSelect").innerHTML=assets.map(a=>`<option value="${a.s}">${a.s} · ${a.n}</option>`).join("");
+ document.getElementById("assetSelect").value=selected;updateOrder();
+ const pos=Object.entries(positions).filter(([,q])=>q>0);
+ document.getElementById("positions").innerHTML=pos.length?pos.map(([s,q])=>`<div class="asset"><div><div class="symbol">${s}</div><div class="name">${q} adet</div></div><b>${money(q*asset(s).p)}</b></div>`).join(""):'<div class="empty">Henüz sanal pozisyonun yok.</div>';
+ document.getElementById("trades").innerHTML=history.length?history.map(t=>`<div class="trade"><div class="row"><b class="${t.side==="ALIŞ"?"up":"down"}">${t.side} · ${t.s}</b><span>${money(t.price*t.q)}</span></div><div class="muted" style="margin-top:5px">${t.q} adet × ${money(t.price)} · ${t.time}</div></div>`).join(""):'<div class="empty">Henüz işlem yapılmadı.</div>';
+}
+function updateOrder(){let a=asset(selected),q=Math.max(0,Math.floor(Number(document.getElementById("quantity").value)||0));document.getElementById("selectedPrice").textContent=money(a.p);document.getElementById("orderTotal").textContent=money(a.p*q)}
+function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.market;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+document.getElementById("assetSelect").onchange=e=>{selected=e.target.value;updateOrder()};
+document.getElementById("quantity").oninput=updateOrder;
+function transact(side){
+ let q=Math.floor(Number(document.getElementById("quantity").value)),a=asset(selected),cost=q*a.p,msg=document.getElementById("message");
+ if(!Number.isFinite(q)||q<1){msg.textContent="Lütfen en az 1 adet gir.";return}
+ if(side==="ALIŞ"){if(cost>cash){msg.textContent="Sanal nakit yetersiz.";return}cash-=cost;positions[selected]=(positions[selected]||0)+q}
+ else{if((positions[selected]||0)<q){msg.textContent="Bu hisseden yeterli sanal adet yok.";return}positions[selected]-=q;cash+=cost}
+ history.unshift({side,s:selected,q,price:a.p,time:new Date().toLocaleString("tr-TR")});
+ msg.textContent=`${q} adet ${selected} için ${side.toLowerCase()} sanal olarak kaydedildi.`;
+ render();
+}
+document.getElementById("buy").onclick=()=>transact("ALIŞ");
+document.getElementById("sell").onclick=()=>transact("SATIŞ");
+document.getElementById("reset").onclick=()=>{if(confirm("Sanal hesap ve işlem geçmişi sıfırlansın mı?")){cash=3000;positions={};history=[];realized=0;render()}};
+render();
+</script>
+</body></html>
