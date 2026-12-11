@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="COŞKUN TRADER V2 — BIST ve ABD hisseleri için sanal al-sat, mum grafikler, portföy analizi ve YZ destekli teknik analiz. Gerçek para kullanılmaz.">
+<title>COŞKUN TRADER V2 · Sanal İşlem Terminali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="app">
+
+<header class="top">
+  <a class="brand" href="#piyasa" aria-label="COŞKUN TRADER ana sayfa">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 15l4-5 4 3 5-7 5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/></svg>
+    </div>
+    <div><b>COŞKUN TRADER</b><div class="sub">PAPER TRADING TERMINAL · V2</div></div>
+  </a>
+  <div class="top-right">
+    <span class="pill">SANAL MOD</span>
+  </div>
+</header>
+
+<!-- Simülasyon kontrolü: fiyatlar örnek veridir ve yalnızca kullanıcı başlattığında simüle edilir -->
+<div class="simbar" role="region" aria-label="Piyasa simülasyonu">
+  <div class="simbar-info">
+    <span class="sim-dot" id="simDot" aria-hidden="true"></span>
+    <div>
+      <div class="simbar-title" id="simState">Simülasyon duraklatıldı</div>
+      <div class="simbar-sub"><span class="tag-sample">ÖRNEK VERİ</span> Canlı piyasa verisi değildir · <span id="simDay">—</span></div>
+    </div>
+  </div>
+  <div class="simbar-actions">
+    <button class="chip-btn" id="simToggle" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path id="simIcon" d="M7 5l12 7-12 7z" fill="currentColor"/></svg>
+      <span id="simToggleLabel">Başlat</span>
+    </button>
+    <button class="chip-btn ghost" id="simDayBtn" title="Simülasyonu bir işlem günü ilerlet">+1 gün</button>
+  </div>
+</div>
+
+<div class="card hero">
+  <div class="hero-main">
+    <div class="eyebrow">TOPLAM SANAL PORTFÖY</div>
+    <div class="big num" id="equity">₺0,00</div>
+    <div class="hero-ret"><span id="totalRet" class="num">—</span><span class="muted"> başlangıca göre</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="muted">Kullanılabilir nakit</span><strong class="num" id="cash">₺0</strong></div>
+    <div class="stat"><span class="muted">Açık pozisyonlar</span><strong class="num" id="holdingsValue">₺0</strong></div>
+    <div class="stat"><span class="muted">Gerçekleşmemiş K/Z</span><strong class="num" id="unrealized">₺0</strong></div>
+    <div class="stat"><span class="muted">Gerçekleşen K/Z</span><strong class="num" id="pnl">₺0</strong></div>
+  </div>
+  <div class="row hero-foot"><span class="muted">Gerçek para kullanılmaz · Emirler aracı kuruma iletilmez</span><span class="muted" id="pendingCount"></span></div>
+</div>
+
+<nav class="tabs" aria-label="Bölümler">
+  <a class="tab" data-tab="piyasa" href="#piyasa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg><span>Piyasa</span></a>
+  <a class="tab" data-tab="islem" href="#islem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Al / Sat</span></a>
+  <a class="tab" data-tab="portfoy" href="#portfoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Portföy</span></a>
+  <a class="tab" data-tab="analiz" href="#analiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>YZ Analiz</span></a>
+  <a class="tab" data-tab="gecmis" href="#gecmis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Geçmiş</span></a>
+</nav>
+
+<main>
+<!-- PİYASA -->
+<section id="piyasa" class="section">
+  <div class="grid-2">
+    <div class="card">
+      <div class="row"><b class="card-title">İzleme listesi</b><span class="tag-sample">ÖRNEK VERİ</span></div>
+      <div class="toolbar">
+        <div class="filters" role="tablist" aria-label="Piyasa filtresi">
+          <button class="filter active" data-market="Tümü">Tümü</button><button class="filter" data-market="BIST">BIST</button><button class="filter" data-market="ABD">ABD</button>
+        </div>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" type="search" placeholder="Hisse ara" autocomplete="off" aria-label="Hisse ara"></label>
+      </div>
+      <div class="list-head"><span>Hisse</span><span class="hide-sm">Son 30 gün</span><span class="ta-r">Fiyat · Günlük</span></div>
+      <div id="assets"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <b class="card-title">Günün hareketlileri</b>
+        <div class="muted small">Simülasyon günü içindeki değişime göre</div>
+        <div id="movers"></div>
+      </div>
+      <div class="note">Fiyatlar uygulamayı denemek için üretilmiş <b>örnek</b> değerlerdir ve canlı piyasa verisi değildir. Fiyatlar yalnızca sen simülasyonu başlattığında ya da “+1 gün” dediğinde değişir. Bir hisseye dokunarak detay sayfasını açabilirsin.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- HİSSE DETAY -->
+<section id="detay" class="section">
+  <div class="detail-top">
+    <a class="back" href="#piyasa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Piyasa</a>
+    <span class="tag-sample">ÖRNEK VERİ · SİMÜLASYON</span>
+  </div>
+  <div class="card detail-head">
+    <div class="dh-left">
+      <div class="dh-sym"><span id="dSym">—</span><span class="badge" id="dMarket">—</span></div>
+      <div class="muted" id="dName">—</div>
+    </div>
+    <div class="dh-right">
+      <div class="dh-price num" id="dPrice">—</div>
+      <div class="num" id="dChange">—</div>
+    </div>
+  </div>
+  <div class="grid-detail">
+    <div>
+      <div class="card chart-card">
+        <div class="chart-toolbar">
+          <div class="filters" id="tfFilters">
+            <button class="filter" data-tf="22">1A</button><button class="filter active" data-tf="66">3A</button><button class="filter" data-tf="130">6A</button><button class="filter" data-tf="252">1Y</button>
+          </div>
+          <div class="filters" id="indFilters">
+            <button class="filter ind active" data-ind="ma20"><i class="key" style="--k:var(--s1)"></i>MA20</button>
+            <button class="filter ind active" data-ind="ma50"><i class="key" style="--k:var(--s2)"></i>MA50</button>
+            <button class="filter ind" data-ind="bb"><i class="key dashed" style="--k:var(--s7)"></i>Bollinger</button>
+          </div>
+        </div>
+        <div class="readout num" id="readout">&nbsp;</div>
+        <div class="chart-wrap"><canvas id="candleChart" aria-label="Mum grafik" role="img"></canvas></div>
+        <div class="chart-caption">Günlük mum grafik ve hacim · Örnek fiyat geçmişi (simülasyon), gerçek piyasa verisi değildir. Dolu kırmızı gövde: düşüş, içi boş yeşil gövde: yükseliş.</div>
+      </div>
+      <div class="card">
+        <div class="row"><b class="card-title">Fiyat geçmişi</b><span class="muted small">Son 20 işlem günü · örnek veri</span></div>
+        <div class="table-wrap"><table class="table" id="historyTable"></table></div>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <b class="card-title">Sanal işlem</b>
+        <div id="dPosition"></div>
+        <div class="actions">
+          <button class="btn" id="dBuy">SANAL AL</button>
+          <button class="btn sell" id="dSell">SANAL SAT</button>
+        </div>
+        <button class="btn ai-btn" id="dAi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>YZ ile analiz et</button>
+      </div>
+      <div class="card">
+        <b class="card-title">Temel göstergeler</b>
+        <div class="muted small">Örnek seriden hesaplanır</div>
+        <div class="kv" id="dStats"></div>
+        <div class="range" id="dRange"></div>
+      </div>
+      <div class="card">
+        <b class="card-title">Şirket profili</b>
+        <div class="kv" id="dProfile"></div>
+        <p class="muted small lh" id="dDesc"></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- AL / SAT -->
+<section id="islem" class="section">
+  <div class="grid-2">
+    <div class="card">
+      <b class="card-title">Sanal emir oluştur</b>
+      <div class="field"><label for="assetSelect">Hisse</label><select id="assetSelect"></select></div>
+      <div class="quote">
+        <div><span class="muted small">Örnek fiyat</span><b class="num" id="selectedPrice">—</b></div>
+        <div class="ta-r"><span class="muted small" id="selectedChangeLbl">Günlük</span><b class="num" id="selectedChange">—</b></div>
+        <a class="link" id="toDetail" href="#">Detay</a>
+      </div>
+      <div class="field">
+        <label>Emir tipi</label>
+        <div class="seg" id="orderType" role="radiogroup">
+          <button data-type="market" class="active" role="radio" aria-checked="true">Piyasa</button>
+          <button data-type="limit" role="radio" aria-checked="false">Limit</button>
+          <button data-type="stop" role="radio" aria-checked="false">Stop</button>
+        </div>
+        <div class="hint" id="typeHint">Emir anında güncel örnek fiyattan gerçekleşir.</div>
+      </div>
+      <div class="field" id="priceField" hidden><label for="orderPrice" id="orderPriceLbl">Limit fiyatı</label><input id="orderPrice" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div class="field">
+        <label for="quantity">Adet</label>
+        <input id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <div class="quick" id="quickQty"><button data-p=".25">%25</button><button data-p=".5">%50</button><button data-p=".75">%75</button><button data-p="1">Maks</button></div>
+      </div>
+
+      <details class="risk" id="riskBox" open>
+        <summary><span>Stop-Loss / Take-Profit</span><span class="muted small">alış emirlerine eklenir</span></summary>
+        <div class="risk-grid">
+          <div class="field"><label for="slPrice">Stop-Loss fiyatı</label><input id="slPrice" type="number" step="0.01" min="0" placeholder="Opsiyonel" inputmode="decimal"><div class="hint" id="slHint"></div></div>
+          <div class="field"><label for="tpPrice">Take-Profit fiyatı</label><input id="tpPrice" type="number" step="0.01" min="0" placeholder="Opsiyonel" inputmode="decimal"><div class="hint" id="tpHint"></div></div>
+        </div>
+        <div class="quick" id="quickRisk"><button data-sl="3" data-tp="6">SL %3 · TP %6</button><button data-sl="5" data-tp="10">SL %5 · TP %10</button><button data-sl="8" data-tp="16">SL %8 · TP %16</button><button data-clear="1">Temizle</button></div>
+        <div class="field"><label for="trailPct">İz süren stop (%)</label><input id="trailPct" type="number" step="0.5" min="0" max="50" placeholder="Opsiyonel, örn. 4" inputmode="decimal"><div class="hint">Fiyat yükseldikçe stop seviyesi en yüksek fiyatın bu yüzde altına taşınır.</div></div>
+        <div class="rr" id="rrBox"></div>
+      </details>
+
+      <div class="summary">
+        <div class="row"><span class="muted">Emir tutarı</span><b class="num" id="orderTotal">—</b></div>
+        <div class="row"><span class="muted">Simüle komisyon</span><span class="num" id="orderFee">—</span></div>
+        <div class="row"><span class="muted">Kullanılabilir nakit</span><span class="num" id="orderCash">—</span></div>
+        <div class="row"><span class="muted">Sahip olunan adet</span><span class="num" id="orderOwned">—</span></div>
+      </div>
+      <div class="actions"><button class="btn" id="buy">SANAL AL</button><button class="btn sell" id="sell">SANAL SAT</button></div>
+      <p id="message" class="note msg" role="status" aria-live="polite">İşlem yapmak için hisse ve adet seç.</p>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="row"><b class="card-title">Bekleyen emirler</b><span class="muted small" id="pendingInfo"></span></div>
+        <div id="orders"></div>
+      </div>
+      <div class="note">Bu sürüm yalnızca simülasyondur. Emirler aracı kuruma iletilmez. Komisyon simüle edilir; vergi, kayma ve gerçek zamanlı fiyat etkileri modellenmez. ABD hisseleri sabit örnek kurla ₺’ye çevrilir. Limit, stop, Stop-Loss ve Take-Profit seviyeleri yalnızca simülasyon çalışırken ya da “+1 gün” ile kontrol edilir.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- PORTFÖY -->
+<section id="portfoy" class="section">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="row"><b class="card-title">Varlıkların</b><span class="muted small" id="posCount"></span></div>
+        <div id="positions"></div>
+      </div>
+      <div class="card">
+        <b class="card-title">Pozisyon bazında K/Z</b>
+        <div class="muted small">Gerçekleşmemiş kâr/zarar, ₺</div>
+        <div id="pnlBars"></div>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="row"><b class="card-title">Sanal portföy değeri</b><span class="muted small">₺ · simülasyon</span></div>
+        <div class="readout num" id="eqReadout">&nbsp;</div>
+        <div class="chart-wrap small"><canvas id="equityChart" role="img" aria-label="Portföy değeri çizgi grafiği"></canvas></div>
+      </div>
+      <div class="card">
+        <b class="card-title">Dağılım</b>
+        <div class="muted small">Toplam portföy içindeki pay</div>
+        <div id="allocation"></div>
+      </div>
+      <div class="card">
+        <b class="card-title">Risk kontrolü</b>
+        <div id="riskPanel"></div>
+        <div class="muted small lh" style="margin-top:10px">Sanal işlem günlüğü tut. Gerçek işlem kararı vermeden önce fiyat kaynağını, işlem maliyetlerini ve riskini ayrıca doğrula.</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- YZ ANALİZ -->
+<section id="analiz" class="section">
+  <div class="grid-2">
+    <div>
+      <div class="card ai-hero">
+        <div class="row"><b class="card-title">YZ destekli hisse analizi</b><span class="tag-ai">YZ</span></div>
+        <p class="muted small lh">Seçtiğin hissenin örnek fiyat serisinden hesaplanan göstergeler yapay zekâya gönderilir ve eğitim amaçlı bir teknik yorum üretilir. Analiz simüle veriye dayanır; yatırım tavsiyesi değildir.</p>
+        <div class="ai-form">
+          <div class="field"><label for="aiSymbol">Hisse</label><select id="aiSymbol"></select></div>
+          <div class="field"><label>Vade</label><div class="seg" id="aiHorizon"><button data-v="Kısa vade" class="active">Kısa</button><button data-v="Orta vade">Orta</button><button data-v="Uzun vade">Uzun</button></div></div>
+          <div class="field"><label>Risk profili</label><div class="seg" id="aiRisk"><button data-v="Temkinli">Temkinli</button><button data-v="Dengeli" class="active">Dengeli</button><button data-v="Agresif">Agresif</button></div></div>
+        </div>
+        <button class="btn ai-btn wide" id="aiRun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Analiz oluştur</button>
+      </div>
+      <div id="aiResult"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="row"><b class="card-title">Gönderilen veriler</b><span class="tag-sample">ÖRNEK VERİ</span></div>
+        <div class="muted small">YZ yalnızca bu göstergeleri görür</div>
+        <div class="kv" id="aiMetrics"></div>
+      </div>
+      <div class="note">YZ çıktıları hatalı olabilir. Analiz yalnızca bu uygulamadaki simüle seriyi yorumlar; şirket haberleri, bilançolar veya gerçek fiyatlar kullanılmaz.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- GEÇMİŞ -->
+<section id="gecmis" class="section">
+  <div class="grid-2">
+    <div class="card">
+      <div class="row"><b class="card-title">İşlem geçmişi</b><button class="link-btn" id="exportCsv">CSV indir</button></div>
+      <div class="filters" id="histFilters"><button class="filter active" data-h="all">Tümü</button><button class="filter" data-h="ALIŞ">Alış</button><button class="filter" data-h="SATIŞ">Satış</button><button class="filter" data-h="auto">Otomatik</button></div>
+      <div id="trades"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <b class="card-title">Hesap ve simülasyon ayarları</b>
+        <div class="field"><label for="setCommission">Komisyon oranı (binde)</label><input id="setCommission" type="number" min="0" max="10" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="setFx">Örnek USD/TRY kuru</label><input id="setFx" type="number" min="1" step="0.01" inputmode="decimal"><div class="hint">Sabit örnek kurdur, canlı kur değildir.</div></div>
+        <div class="field"><label for="setSpeed">Simülasyon hızı</label><select id="setSpeed"><option value="2500">Yavaş</option><option value="1500">Normal</option><option value="700">Hızlı</option></select></div>
+        <button class="btn secondary wide" id="saveSettings">Ayarları kaydet</button>
+      </div>
+      <div class="card">
+        <b class="card-title">Demo hesabı sıfırla</b>
+        <div class="field"><label for="resetCapital">Başlangıç sermayesi</label><select id="resetCapital"><option value="3000">₺3.000</option><option value="25000">₺25.000</option><option value="100000" selected>₺100.000</option><option value="1000000">₺1.000.000</option></select></div>
+        <label class="check"><input type="checkbox" id="resetMarket"> Örnek fiyat geçmişini de baştan üret</label>
+        <button class="btn secondary wide" id="reset">Demo hesabını sıfırla</button>
+      </div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<div class="footer">COŞKUN TRADER · DEMO SÜRÜMÜ V2<br>Yatırım tavsiyesi değildir. Veriler ve işlemler simülasyondur.<br><a href="/coskun_trader_v1.html">Önceki sürüm (V1)</a></div>
+</div>
+
+<!-- SL/TP düzenleme paneli -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="row"><b id="sheetTitle">Stop-Loss / Take-Profit</b><button class="icon-btn" id="sheetClose" aria-label="Kapat">×</button></div>
+  <div class="muted small" id="sheetInfo"></div>
+  <div class="risk-grid">
+    <div class="field"><label for="sheetSl">Stop-Loss fiyatı</label><input id="sheetSl" type="number" step="0.01" min="0" placeholder="Yok" inputmode="decimal"></div>
+    <div class="field"><label for="sheetTp">Take-Profit fiyatı</label><input id="sheetTp" type="number" step="0.01" min="0" placeholder="Yok" inputmode="decimal"></div>
+  </div>
+  <div class="field"><label for="sheetTrail">İz süren stop (%)</label><input id="sheetTrail" type="number" step="0.5" min="0" max="50" placeholder="Yok" inputmode="decimal"></div>
+  <p class="hint" id="sheetMsg"></p>
+  <div class="actions"><button class="btn secondary" id="sheetClear">Seviyeleri kaldır</button><button class="btn" id="sheetSave">Kaydet</button></div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="chart-tip" id="chartTip" hidden></div>
+
+<script src="/assets/data.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

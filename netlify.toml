@@ -1,0 +1,17 @@
+[build]
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+
+# Kısa yol: önceki sürüm (V1) korunur
+[[redirects]]
+  from = "/v1"
+  to = "/coskun_trader_v1.html"
+  status = 301
+
+# V2 arayüzü tamamlanana kadar ana sayfa çalışan V1'i gösterir
+[[redirects]]
+  from = "/"
+  to = "/coskun_trader_v1.html"
+  status = 200
